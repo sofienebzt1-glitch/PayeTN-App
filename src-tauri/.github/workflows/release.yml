@@ -1,0 +1,36 @@
+name: Release Application
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  release:
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [windows-latest]
+    runs-on: ${{ matrix.platform }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v3
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-size: 16
+
+      - name: Install Rust
+        uses: exitcode0/toolchain@v1
+        with:
+          toolchain: stable
+
+      - name: Build and Package App
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tagName: ${{ github.ref_name }}
+          releaseName: 'PayeTN Production ${{ github.ref_name }}'
+          releaseBody: 'Version exécutable officielle de PayeTN.'
